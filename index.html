@@ -1,0 +1,1246 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0b7a43" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1511" media="(prefers-color-scheme: dark)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ダブルス組み合わせ" />
+    <link rel="manifest" href="assets/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="assets/icon-180.png" />
+    <link rel="icon" type="image/png" href="assets/icon-512.png" />
+    <title>ダブルス組み合わせ</title>
+    <style>
+      :root {
+        --bg: #eef4ef;
+        --surface: #ffffff;
+        --surface2: #e3efe6;
+        --ink: #152219;
+        --ink2: #4c5d51;
+        --line: #cfddd2;
+        --accent: #0b7a43;
+        --accent-ink: #ffffff;
+        --accent-soft: #dcefe2;
+        --gold: #f5c518;
+        --warn: #b3261e;
+        --warn-soft: #fbe9e7;
+        --shadow: 0 1px 3px rgba(16, 42, 26, .14);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d130f;
+          --surface: #17211a;
+          --surface2: #1e2c22;
+          --ink: #e9f2ec;
+          --ink2: #a7bbae;
+          --line: #2d4034;
+          --accent: #2fbf71;
+          --accent-ink: #08130c;
+          --accent-soft: #1d3325;
+          --gold: #ffd83d;
+          --warn: #ff8a80;
+          --warn-soft: #3a2321;
+          --shadow: 0 1px 3px rgba(0, 0, 0, .5);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+        line-height: 1.55;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      main { max-width: 720px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 28px; }
+      h1 { font-size: 22px; margin: 6px 0 4px; letter-spacing: .02em; }
+      h2 { font-size: 17px; margin: 22px 0 10px; }
+      p.lead { color: var(--ink2); margin: 0 0 14px; font-size: 14px; }
+      button, input, select { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        min-height: 44px; padding: 10px 16px;
+        border-radius: 12px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink);
+        font-weight: 600; font-size: 15px;
+        box-shadow: var(--shadow);
+        touch-action: manipulation;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .btn.ghost { box-shadow: none; background: transparent; }
+      .btn.danger { color: var(--warn); border-color: var(--warn); }
+      .btn.small { min-height: 44px; padding: 7px 12px; font-size: 14px; }
+      .btn:disabled { opacity: .45; cursor: default; }
+      .btn svg { width: 18px; height: 18px; flex: none; }
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 14px; margin-bottom: 12px;
+      }
+      /* ---- setup ---- */
+      .stepper { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; }
+      .stepper .lbl { font-weight: 700; font-size: 16px; }
+      .stepper .lbl small { display: block; font-weight: 400; color: var(--ink2); font-size: 12px; }
+      .step-ctrl { display: flex; align-items: center; gap: 4px; }
+      .step-ctrl button {
+        width: 44px; height: 44px; border-radius: 50%;
+        border: 1px solid var(--line); background: var(--surface2);
+        font-size: 20px; font-weight: 700; line-height: 1;
+        display: inline-flex; align-items: center; justify-content: center;
+        touch-action: manipulation;
+      }
+      .step-ctrl .val { min-width: 52px; text-align: center; font-size: 20px; font-weight: 800; }
+      .name-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+      @media (max-width: 420px) { .name-grid { grid-template-columns: 1fr; } }
+      .name-row { display: flex; align-items: center; gap: 8px; }
+      .name-row .ord { flex: none; width: 44px; font-size: 13px; color: var(--ink2); font-weight: 700; }
+      .name-row input {
+        flex: 1; min-width: 0; min-height: 44px; padding: 8px 10px;
+        border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+        font-size: 16px;
+      }
+      .hint {
+        font-size: 12px; color: var(--ink2); background: var(--surface2);
+        border-radius: 10px; padding: 10px 12px; margin-top: 16px; line-height: 1.6;
+      }
+      /* ---- draw cards ---- */
+      .draw-status { font-size: 16px; font-weight: 700; margin: 4px 0 12px; }
+      .draw-status .who { color: var(--accent); }
+      .deck { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+      @media (max-width: 420px) { .deck { grid-template-columns: repeat(3, 1fr); } }
+      .dcard {
+        position: relative; aspect-ratio: 3 / 4; border: none; border-radius: 12px;
+        padding: 0; perspective: 600px; background: transparent; min-height: 44px;
+        touch-action: manipulation;
+      }
+      .dcard .inner {
+        position: absolute; inset: 0; transform-style: preserve-3d;
+        transition: transform .45s ease;
+      }
+      .dcard.flipped .inner { transform: rotateY(180deg); }
+      .dcard .face {
+        position: absolute; inset: 0; border-radius: 12px;
+        backface-visibility: hidden; -webkit-backface-visibility: hidden;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+        overflow: hidden;
+      }
+      .dcard .back {
+        background:
+          radial-gradient(circle at 50% 42%, rgba(255,255,255,.20) 0 16%, transparent 17%),
+          repeating-linear-gradient(45deg, rgba(255,255,255,.07) 0 8px, transparent 8px 16px),
+          var(--accent);
+        border: 2px solid rgba(255,255,255,.35);
+        box-shadow: var(--shadow);
+      }
+      .dcard .back .ring {
+        width: 42%; aspect-ratio: 1; border-radius: 50%;
+        border: 3px solid rgba(255,255,255,.75);
+      }
+      .dcard .front {
+        transform: rotateY(180deg);
+        background: var(--surface); border: 2px solid var(--accent);
+        box-shadow: var(--shadow);
+      }
+      .dcard .front .num { font-size: 40px; font-weight: 800; line-height: 1; color: var(--accent); }
+      .dcard .front .who { font-size: 12px; color: var(--ink2); font-weight: 700; }
+      .dcard:disabled { cursor: default; }
+      .drawn-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+      .chip {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--accent-soft); border-radius: 999px;
+        padding: 6px 12px; font-size: 14px; font-weight: 600;
+      }
+      .row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+      .row-btns .btn { flex: 1 1 auto; }
+      /* ---- play header ---- */
+      .progress-bar {
+        position: sticky; top: 0; z-index: 20;
+        margin: calc(-14px - env(safe-area-inset-top, 0px)) -14px 12px; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+        background: var(--accent); color: var(--accent-ink);
+        box-shadow: var(--shadow);
+      }
+      .progress-bar .now { font-size: 19px; font-weight: 800; line-height: 1.3; }
+      .progress-bar .sub { font-size: 13px; opacity: .92; }
+      .progress-bar .tools { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+      .progress-bar .tools .btn {
+        background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.4);
+        color: #fff; box-shadow: none; flex: 1 1 30%;
+      }
+      @media (prefers-color-scheme: dark) {
+        .progress-bar .tools .btn { color: #eafff2; }
+      }
+      /* ---- rounds ---- */
+      .round-card { scroll-margin-top: calc(120px + env(safe-area-inset-top, 0px)); }
+      .round-card.current { border-color: var(--accent); border-width: 2px; }
+      .round-card.done { opacity: .78; }
+      .round-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+      .round-title { font-size: 17px; font-weight: 800; }
+      .badge {
+        font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 10px;
+        background: var(--surface2); color: var(--ink2); white-space: nowrap;
+      }
+      .badge.now { background: var(--accent); color: var(--accent-ink); }
+      .badge.fin { background: var(--surface2); color: var(--ink2); }
+      .court { padding: 8px 0; border-top: 1px dashed var(--line); }
+      .court:first-of-type { border-top: none; }
+      .court-lbl { font-size: 12px; font-weight: 700; color: var(--ink2); margin-bottom: 6px; }
+      .match { display: flex; align-items: center; gap: 8px; }
+      .team { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+      .vs { flex: none; font-weight: 800; color: var(--ink2); font-size: 13px; }
+      .pchip { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .pnum {
+        flex: none; width: 34px; height: 34px; border-radius: 50%;
+        background: var(--accent); color: var(--accent-ink);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 16px;
+      }
+      .pname { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .rest-row { margin-top: 8px; font-size: 14px; color: var(--ink2); border-top: 1px dashed var(--line); padding-top: 8px; }
+      .rest-row .pnum { width: 26px; height: 26px; font-size: 13px; background: var(--surface2); color: var(--ink); }
+      .rest-row .pchip { display: inline-flex; margin: 2px 10px 2px 0; }
+      .done-btn {
+        width: 100%; margin-top: 12px; min-height: 48px;
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        border-radius: 12px; border: 2px solid var(--line);
+        background: var(--surface); font-weight: 700; font-size: 16px;
+        touch-action: manipulation;
+      }
+      .done-btn .box {
+        width: 24px; height: 24px; border-radius: 7px; flex: none;
+        border: 2px solid var(--ink2); display: inline-flex; align-items: center; justify-content: center;
+        color: transparent; font-size: 16px; line-height: 1;
+      }
+      .done-btn.on { border-color: var(--accent); background: var(--accent-soft); }
+      .done-btn.on .box { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .notice {
+        background: var(--warn-soft); border: 1px solid var(--warn); color: var(--ink);
+        border-radius: var(--radius); padding: 14px; margin-bottom: 12px; font-size: 15px;
+      }
+      /* ---- stats ---- */
+      .stats-wrap { overflow-x: auto; }
+      table.stats { border-collapse: collapse; width: 100%; font-size: 12px; }
+      table.stats th, table.stats td { padding: 7px 3px; text-align: center; border-bottom: 1px solid var(--line); white-space: nowrap; }
+      table.stats th { color: var(--ink2); font-size: 11px; white-space: normal; line-height: 1.35; }
+      table.stats td.nm { text-align: left; white-space: normal; min-width: 64px; font-weight: 600; }
+      table.stats .tag { display: block; font-size: 11px; color: var(--warn); font-weight: 700; }
+      table.stats .tag.join { color: var(--accent); }
+      /* ---- members ---- */
+      .member-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+      .member-row:last-child { border-bottom: none; }
+      .member-row .info { flex: 1; min-width: 0; }
+      .member-row .info .nm { font-weight: 700; font-size: 16px; }
+      .member-row .info .st { font-size: 12px; color: var(--ink2); }
+      .member-row .info .st .away { color: var(--warn); font-weight: 700; }
+      .member-row .info .st .join { color: var(--accent); font-weight: 700; }
+      /* ---- big view ---- */
+      .bigview {
+        position: fixed; inset: 0; z-index: 60; display: none;
+        background: #07130c; color: #f2f8f3;
+        padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        overflow-y: auto;
+      }
+      .bigview.open { display: block; }
+      .bigview .b-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .bigview .b-round { font-size: 26px; font-weight: 800; }
+      .bigview .b-court { margin-top: 18px; }
+      .bigview .b-court-lbl { font-size: 15px; font-weight: 700; color: #9fe8bb; margin-bottom: 8px; }
+      .bigview .b-match { display: flex; align-items: center; gap: 10px; }
+      .bigview .b-team { flex: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+      .bigview .b-p { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .bigview .b-num {
+        flex: none; width: 84px; height: 84px; border-radius: 50%;
+        background: #2fbf71; color: #06130b;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 44px; font-weight: 800;
+      }
+      .bigview .b-name { font-size: 24px; font-weight: 700; word-break: break-all; }
+      .bigview .b-vs { font-size: 18px; font-weight: 800; color: #9fe8bb; flex: none; }
+      .bigview .b-rest { margin-top: 22px; font-size: 19px; color: #d7e9dc; line-height: 1.9; }
+      .bigview .b-rest .b-rnum {
+        display: inline-flex; width: 40px; height: 40px; border-radius: 50%;
+        background: #274435; color: #fff; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 19px; vertical-align: middle; margin-right: 6px;
+      }
+      .bigview .b-nav { display: flex; gap: 8px; margin-top: 26px; }
+      .bigview .b-nav .btn { flex: 1; background: #173626; border-color: #2c5c40; color: #eafff2; box-shadow: none; min-height: 52px; font-size: 16px; }
+      /* ---- modal / overlay ---- */
+      .overlay {
+        position: fixed; inset: 0; z-index: 80; display: none;
+        background: rgba(4, 12, 7, .55); align-items: center; justify-content: center; padding: 20px;
+      }
+      .overlay.open { display: flex; }
+      .modal {
+        background: var(--surface); color: var(--ink); border-radius: 16px;
+        padding: 20px; max-width: 420px; width: 100%; box-shadow: var(--shadow);
+      }
+      .modal .m-msg { font-size: 16px; font-weight: 600; margin-bottom: 18px; white-space: pre-line; }
+      .modal .m-btns { display: flex; gap: 8px; }
+      .modal .m-btns .btn { flex: 1; }
+      .gen-overlay {
+        position: fixed; inset: 0; z-index: 90; display: none;
+        background: rgba(4, 12, 7, .6); color: #fff;
+        align-items: center; justify-content: center; flex-direction: column; gap: 16px;
+      }
+      .gen-overlay.open { display: flex; }
+      .spinner {
+        width: 46px; height: 46px; border-radius: 50%;
+        border: 5px solid rgba(255,255,255,.25); border-top-color: #fff;
+        animation: spin 0.9s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        .spinner { animation-duration: 2.4s; }
+        .dcard .inner { transition: none; }
+      }
+      .toast {
+        position: fixed; left: 50%; transform: translateX(-50%);
+        bottom: calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        z-index: 95; background: var(--ink); color: var(--bg);
+        padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 700;
+        opacity: 0; pointer-events: none; transition: opacity .25s ease;
+        max-width: calc(100vw - 32px); text-align: center;
+      }
+      .toast.show { opacity: 1; }
+      .footer-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+      .footer-actions .btn { flex: 1 1 30%; }
+      .view { display: none; }
+      .view.active { display: block; }
+      /* ---- ホーム画面追加の案内 ---- */
+      .install-guide h2 { margin: 0 0 8px; }
+      .install-guide ol { margin: 8px 0 4px 22px; padding: 0; }
+      .install-guide li { margin: 7px 0; font-size: 15px; }
+      .install-guide .note { font-size: 13px; color: var(--ink2); margin: 8px 0 0; line-height: 1.65; }
+      @media (display-mode: standalone) { .install-guide { display: none; } }
+      /* ---- 保存失敗の警告 ---- */
+      .save-warn {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 97; display: none;
+        background: var(--warn); color: #fff;
+        padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+        font-size: 14px; font-weight: 700; text-align: center; line-height: 1.5;
+      }
+      .save-warn.show { display: block; }
+      @media (prefers-color-scheme: dark) { .save-warn { color: #2b100d; } }
+      /* ---- バージョン表示 ---- */
+      .version-tag {
+        position: fixed; right: 10px; z-index: 30; pointer-events: none;
+        bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        font-size: 11px; color: var(--ink2); opacity: .8;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+
+    <div class="save-warn" id="saveWarn" role="alert">保存に失敗しました。プライベートブラウズや空き容量不足のため、この端末にデータを保存できない状態です。このまま閉じると、入力した内容が消えることがあります。</div>
+
+    <div class="version-tag" id="versionTag"></div>
+
+    <div class="bigview" id="bigview" role="dialog" aria-modal="true" aria-label="大きく表示"></div>
+
+    <div class="overlay" id="confirmOverlay">
+      <div class="modal">
+        <div class="m-msg" id="confirmMsg"></div>
+        <div class="m-btns">
+          <button class="btn" id="confirmCancel">キャンセル</button>
+          <button class="btn primary" id="confirmOk">OK</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="gen-overlay" id="genOverlay">
+      <div class="spinner" aria-hidden="true"></div>
+      <div style="font-size:18px;font-weight:800;">作成中…</div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      'use strict';
+      /* ============================================================
+         組み合わせ生成エンジン
+         - 試合数・休み回数は差1以内に厳密に均等
+         - 連続休み原則2以下、連続出場原則3以下（休みが少ない条件では緩和）
+         - その範囲でペア・対戦・同コートの多様さを最大化
+         ============================================================ */
+      function makeRng(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function pkey(a, b) { return a < b ? a * 1000 + b : b * 1000 + a; }
+      function getC(map, a, b) { return map.get(pkey(a, b)) || 0; }
+      function incC(map, a, b) { map.set(pkey(a, b), (map.get(pkey(a, b)) || 0) + 1); }
+      function freshPlayerState() {
+        return { matches: 0, rests: 0, playStreak: 0, restStreak: 0, partner: new Map(), opp: new Map(), court: new Map() };
+      }
+      function cloneState(s) {
+        return { matches: s.matches, rests: s.rests, playStreak: s.playStreak, restStreak: s.restStreak,
+          partner: new Map(s.partner), opp: new Map(s.opp), court: new Map(s.court) };
+      }
+
+      function courtCost(four, pairing, st) {
+        const p = pairing[0], q = pairing[1];
+        let cost = 0;
+        cost += Math.pow(getC(st[p[0]].partner, p[0], p[1]), 1.7) * 30;
+        cost += Math.pow(getC(st[q[0]].partner, q[0], q[1]), 1.7) * 30;
+        const cross = [[p[0], q[0]], [p[0], q[1]], [p[1], q[0]], [p[1], q[1]]];
+        for (const pr of cross) cost += Math.pow(getC(st[pr[0]].opp, pr[0], pr[1]), 1.7) * 11;
+        const all = [p[0], p[1], q[0], q[1]];
+        for (let x = 0; x < 4; x++) for (let y = x + 1; y < 4; y++)
+          cost += Math.pow(getC(st[all[x]].court, all[x], all[y]), 1.7) * 3;
+        return cost;
+      }
+
+      function arrangeCourts(playing, st, rng) {
+        const tries = playing.length <= 8 ? 90 : playing.length <= 16 ? 70 : 50;
+        const pairings = [[[0, 1], [2, 3]], [[0, 2], [1, 3]], [[0, 3], [1, 2]]];
+        let best = null, bestCost = Infinity;
+        for (let t = 0; t < tries; t++) {
+          const arr = playing.slice();
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+          }
+          let total = 0; const courtsArr = [];
+          for (let g = 0; g < arr.length; g += 4) {
+            const four = arr.slice(g, g + 4);
+            let bc = Infinity, bp = null;
+            for (const pr of pairings) {
+              const mapped = [[four[pr[0][0]], four[pr[0][1]]], [four[pr[1][0]], four[pr[1][1]]]];
+              const c = courtCost(four, mapped, st);
+              if (c < bc) { bc = c; bp = mapped; }
+            }
+            total += bc; courtsArr.push(bp);
+          }
+          if (total < bestCost) { bestCost = total; best = courtsArr; }
+        }
+        return best;
+      }
+
+      function attemptOnce(activeIdx, courts, rounds, init, rng) {
+        const st = init.map(cloneState);
+        const need = courts * 4;
+        const out = [];
+        for (let r = 0; r < rounds; r++) {
+          // 出場者の選出: 公平さ（試合数の少なさ）を最優先しつつ、
+          // すでに選ばれた人と同コートになった回数が多い人を避けて固定組を防ぐ
+          const baseScore = new Map();
+          for (const i of activeIdx) {
+            const s = st[i];
+            let score = s.matches * 12 - s.restStreak * 1.2 + rng() * 2.0;
+            if (s.restStreak >= 2) score -= 10000;          // 連続休み2の人は必ず出す
+            if (s.playStreak >= 4) score += 100000;        // 連続出場4は必ず休ませる
+            else if (s.playStreak >= 3) score += 9000;     // 連続出場3は休み優先
+            baseScore.set(i, score);
+          }
+          const chosen = [];
+          const pool = activeIdx.slice();
+          while (chosen.length < need && pool.length) {
+            let bi = -1, bs = Infinity;
+            for (let k = 0; k < pool.length; k++) {
+              const i = pool[k];
+              let s = baseScore.get(i);
+              for (const c of chosen) s += getC(st[i].court, i, c) * 2.6 + getC(st[i].opp, i, c) * 0.5;
+              if (s < bs) { bs = s; bi = k; }
+            }
+            chosen.push(pool.splice(bi, 1)[0]);
+          }
+          const arranged = arrangeCourts(chosen, st, rng);
+          out.push({ courts: arranged, rest: pool.slice() });
+          const playSet = new Set(chosen);
+          for (const i of activeIdx) {
+            const s = st[i];
+            if (playSet.has(i)) { s.matches++; s.playStreak++; s.restStreak = 0; }
+            else { s.rests++; s.restStreak++; s.playStreak = 0; }
+          }
+          for (const court of arranged) {
+            const a = court[0][0], b = court[0][1], c = court[1][0], d = court[1][1];
+            incC(st[a].partner, a, b); incC(st[b].partner, a, b);
+            incC(st[c].partner, c, d); incC(st[d].partner, c, d);
+            const xs = [a, b], ys = [c, d];
+            for (const x of xs) for (const y of ys) { incC(st[x].opp, x, y); incC(st[y].opp, x, y); }
+            const four = [a, b, c, d];
+            for (let x = 0; x < 4; x++) for (let y = x + 1; y < 4; y++) {
+              incC(st[four[x]].court, four[x], four[y]);
+              incC(st[four[y]].court, four[x], four[y]);
+            }
+          }
+        }
+        // 最大連続の計測（開始時点の連続を引き継ぐ）
+        const ps = init.map(s => s.playStreak), rs = init.map(s => s.restStreak);
+        let maxPS = 0, maxRS = 0;
+        for (const i of activeIdx) { maxPS = Math.max(maxPS, ps[i]); maxRS = Math.max(maxRS, rs[i]); }
+        for (const rd of out) {
+          const playSet = new Set();
+          for (const c of rd.courts) { playSet.add(c[0][0]); playSet.add(c[0][1]); playSet.add(c[1][0]); playSet.add(c[1][1]); }
+          for (const i of activeIdx) {
+            if (playSet.has(i)) { ps[i]++; rs[i] = 0; } else { rs[i]++; ps[i] = 0; }
+            if (ps[i] > maxPS) maxPS = ps[i];
+            if (rs[i] > maxRS) maxRS = rs[i];
+          }
+        }
+        return { rounds: out, state: st, maxPS: maxPS, maxRS: maxRS };
+      }
+
+      function evaluateAttempt(res, activeIdx) {
+        let minM = Infinity, maxM = -Infinity, minR = Infinity, maxR = -Infinity;
+        for (const i of activeIdx) {
+          const s = res.state[i];
+          if (s.matches < minM) minM = s.matches;
+          if (s.matches > maxM) maxM = s.matches;
+          if (s.rests < minR) minR = s.rests;
+          if (s.rests > maxR) maxR = s.rests;
+        }
+        let oppCov = 0, partnerCov = 0, repeat = 0;
+        for (let x = 0; x < activeIdx.length; x++) for (let y = x + 1; y < activeIdx.length; y++) {
+          const a = activeIdx[x], b = activeIdx[y];
+          const oc = getC(res.state[a].opp, a, b);
+          const pc = getC(res.state[a].partner, a, b);
+          if (oc > 0) oppCov++;
+          if (pc > 0) partnerCov++;
+          repeat += Math.pow(Math.max(0, oc - 1), 2) * 2 + Math.pow(Math.max(0, pc - 1), 2) * 3;
+        }
+        return {
+          matchDiff: maxM - minM, restDiff: maxR - minR,
+          maxPlayStreak: res.maxPS, maxRestStreak: res.maxRS,
+          oppCov: oppCov, partnerCov: partnerCov, repeat: repeat,
+          totalPairs: activeIdx.length * (activeIdx.length - 1) / 2
+        };
+      }
+      function tupleOf(ev) {
+        const playOver = Math.max(0, ev.maxPlayStreak - 3) + Math.max(0, ev.maxPlayStreak - 4) * 3;
+        const restOver = Math.max(0, ev.maxRestStreak - 2) * 4 + Math.max(0, ev.maxRestStreak - 1) * 0.5;
+        return [ev.matchDiff, ev.restDiff, restOver, playOver, -ev.oppCov, -ev.partnerCov, ev.repeat];
+      }
+      function cmpTuple(a, b) {
+        for (let i = 0; i < a.length; i++) { if (a[i] !== b[i]) return a[i] - b[i]; }
+        return 0;
+      }
+      function isPerfectEv(ev, restersPerRound) {
+        const playLimit = restersPerRound <= 1 ? 99 : 4;
+        return ev.matchDiff <= 1 && ev.restDiff <= 1 && ev.maxRestStreak <= 2 &&
+          (restersPerRound === 0 || ev.maxPlayStreak <= playLimit) &&
+          ev.oppCov === ev.totalPairs;
+      }
+      // init: 全プレイヤー分の開始状態（履歴）。activeIdx: 対象プレイヤーのindex配列。
+      function generateSchedule(activeIdx, courts, rounds, init, maxMs) {
+        const restersPerRound = activeIdx.length - courts * 4;
+        const start = Date.now();
+        let best = null, bestTuple = null;
+        const baseSeed = (Date.now() % 100000) * 7919 + 13;
+        for (let a = 0; a < 600; a++) {
+          const rng = makeRng((baseSeed + a * 131) >>> 0);
+          const res = attemptOnce(activeIdx, courts, rounds, init, rng);
+          const ev = evaluateAttempt(res, activeIdx);
+          const tup = tupleOf(ev);
+          if (!bestTuple || cmpTuple(tup, bestTuple) < 0) { best = res; bestTuple = tup; }
+          if (isPerfectEv(ev, restersPerRound)) break;
+          if (Date.now() - start > maxMs) break;
+        }
+        return best;
+      }
+    </script>
+    <script>
+      'use strict';
+      /* ============================================================
+         アプリ本体: 状態は端末内 localStorage に保存し、再訪時に復元する
+         ============================================================ */
+      const LS_KEY = 'doubles-home-shortcut-v1';
+      const APP_VERSION = '1.2.0';
+      const $app = document.getElementById('app');
+
+      /* ---------- standalone（ホーム画面から起動）判定と、ホーム画面追加の案内 ---------- */
+      function isStandalone() {
+        try {
+          return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+            window.navigator.standalone === true;
+        } catch (e) { return false; }
+      }
+      function installGuideHtml() {
+        if (isStandalone()) return '';
+        return '<div class="card install-guide">' +
+          '<h2>iPhoneのホーム画面に追加する</h2>' +
+          '<ol>' +
+          '<li>このページを <strong>Safari</strong> で開く（他のブラウザやアプリの中で開いているときは、Safariで開き直してください）</li>' +
+          '<li>画面下の<strong>共有ボタン</strong>（□に↑のマーク）をタップする</li>' +
+          '<li>「<strong>ホーム画面に追加</strong>」をタップする</li>' +
+          '<li>右上の「<strong>追加</strong>」をタップする</li>' +
+          '</ol>' +
+          '<p class="note">名前や組み合わせの入力は、ホーム画面に追加したあと、ホーム画面のアイコンから開いて始めてください。Safariで先に入力した内容は、ホーム画面版に引き継がれない場合があります。</p>' +
+          '<p class="note">このページを開くには通信が必要です。電波の弱いコートでは開けないことがあるので（オフラインでの起動は保証されません）、事前に電波の良い場所で一度開いておいてください。</p>' +
+          '<p class="note">入力したデータは、この端末の中だけに保存されます。</p>' +
+          '</div>';
+      }
+
+      function defaultState() {
+        return {
+          phase: 'setup',               // setup | draw | play
+          view: 'play',                 // play | members (phase=play の中の表示)
+          count: 8, courts: 1, rounds: 8,
+          names: [],                    // 入力順の名前
+          deck: [], drawn: [], flipped: [],
+          players: [],                  // {num, name, active, joinedAt}
+          schedule: [],                 // {courts:[[[a,b],[c,d]]], rest:[num], done:bool}
+          joinNames: [], joinDeck: [], joinDrawn: [], joinFlipped: []
+        };
+      }
+      let S = defaultState();
+      let saveFailed = false;
+      function updateSaveWarn() {
+        const el = document.getElementById('saveWarn');
+        if (el) el.classList.toggle('show', saveFailed);
+      }
+      function save() {
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify(S));
+          if (saveFailed) { saveFailed = false; updateSaveWarn(); }
+        } catch (e) {
+          saveFailed = true; updateSaveWarn();
+        }
+      }
+      function load() {
+        try {
+          const raw = localStorage.getItem(LS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && parsed.phase) S = Object.assign(defaultState(), parsed);
+          }
+        } catch (e) { /* 壊れた保存データは初期状態で開始 */ }
+      }
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function shuffleArr(arr, rng) {
+        const a = arr.slice();
+        const r = rng || Math.random;
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(r() * (i + 1));
+          const t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function playerByNum(num) { return S.players.find(p => p.num === num); }
+      function nameOf(num) {
+        const p = playerByNum(num);
+        return p && p.name ? p.name : '';
+      }
+      function activePlayers() { return S.players.filter(p => p.active); }
+      function activeCount() { return activePlayers().length; }
+      function effCourts() {
+        return Math.max(1, Math.min(S.courts, Math.floor(activeCount() / 4)));
+      }
+      function currentRoundIdx() {
+        const i = S.schedule.findIndex(r => !r.done);
+        return i === -1 ? S.schedule.length : i;
+      }
+      function doneCount() { return S.schedule.filter(r => r.done).length; }
+      function maxNum() { return S.players.reduce((m, p) => Math.max(m, p.num), 0); }
+
+      /* ---------- 確認ダイアログ（自前モーダル） ---------- */
+      let confirmCb = null;
+      function askConfirm(msg, okLabel, cb) {
+        document.getElementById('confirmMsg').textContent = msg;
+        document.getElementById('confirmOk').textContent = okLabel || 'OK';
+        confirmCb = cb;
+        document.getElementById('confirmOverlay').classList.add('open');
+      }
+      document.getElementById('confirmCancel').addEventListener('click', () => {
+        document.getElementById('confirmOverlay').classList.remove('open');
+        confirmCb = null;
+      });
+      document.getElementById('confirmOk').addEventListener('click', () => {
+        document.getElementById('confirmOverlay').classList.remove('open');
+        const cb = confirmCb; confirmCb = null;
+        if (cb) cb();
+      });
+
+      let toastTimer = null;
+      function toast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+      }
+      function showGenerating(fn) {
+        document.getElementById('genOverlay').classList.add('open');
+        setTimeout(() => {
+          try { fn(); } finally { document.getElementById('genOverlay').classList.remove('open'); }
+        }, 80);
+      }
+
+      /* ============================================================
+         履歴 → 生成エンジンの初期状態
+         終了済みラウンドだけを集計し、試合数・連続・ペア/対戦/同コート回数を引き継ぐ
+         ============================================================ */
+      function buildInitFromDoneRounds() {
+        const idxOf = new Map(S.players.map((p, i) => [p.num, i]));
+        const init = S.players.map(() => freshPlayerState());
+        for (const rd of S.schedule) {
+          if (!rd.done) continue;
+          applyRoundToInit(init, idxOf, rd);
+        }
+        return init;
+      }
+      function applyRoundToInit(init, idxOf, rd) {
+        const playSet = new Set();
+        for (const court of rd.courts) for (const team of court) for (const num of team) playSet.add(num);
+        const roster = new Set([...playSet, ...rd.rest]);
+        for (const num of roster) {
+          const i = idxOf.get(num);
+          if (i == null) continue;
+          const s = init[i];
+          if (playSet.has(num)) { s.matches++; s.playStreak++; s.restStreak = 0; }
+          else { s.rests++; s.restStreak++; s.playStreak = 0; }
+        }
+        for (const court of rd.courts) {
+          const a = idxOf.get(court[0][0]), b = idxOf.get(court[0][1]);
+          const c = idxOf.get(court[1][0]), d = idxOf.get(court[1][1]);
+          if (a == null || b == null || c == null || d == null) continue;
+          incC(init[a].partner, a, b); incC(init[b].partner, a, b);
+          incC(init[c].partner, c, d); incC(init[d].partner, c, d);
+          for (const x of [a, b]) for (const y of [c, d]) { incC(init[x].opp, x, y); incC(init[y].opp, x, y); }
+          const four = [a, b, c, d];
+          for (let x = 0; x < 4; x++) for (let y = x + 1; y < 4; y++) {
+            incC(init[four[x]].court, four[x], four[y]);
+            incC(init[four[y]].court, four[x], four[y]);
+          }
+        }
+      }
+      // 未終了ラウンドを、履歴を引き継いで作り直す
+      function regenerateRemaining() {
+        const remainingIdx = [];
+        S.schedule.forEach((rd, i) => { if (!rd.done) remainingIdx.push(i); });
+        if (!remainingIdx.length) return false;
+        if (activeCount() < 4) return false;
+        const init = buildInitFromDoneRounds();
+        const idxOf = new Map(S.players.map((p, i) => [p.num, i]));
+        const activeIdx = [];
+        S.players.forEach((p, i) => { if (p.active) activeIdx.push(i); });
+        const res = generateSchedule(activeIdx, effCourts(), remainingIdx.length, init, 1500);
+        remainingIdx.forEach((slot, k) => {
+          const rd = res.rounds[k];
+          S.schedule[slot] = {
+            courts: rd.courts.map(court => court.map(team => team.map(i => S.players[i].num))),
+            rest: rd.rest.map(i => S.players[i].num),
+            done: false
+          };
+        });
+        return true;
+      }
+
+      /* ============================================================
+         集計（スケジュール全体から算出）
+         ============================================================ */
+      function computeStats() {
+        const stats = new Map();
+        for (const p of S.players) {
+          stats.set(p.num, { matches: 0, rests: 0, partners: new Set(), opponents: new Set(), ps: 0, rs: 0, maxPS: 0, maxRS: 0 });
+        }
+        for (const rd of S.schedule) {
+          const playSet = new Set();
+          for (const court of rd.courts) {
+            const a = court[0][0], b = court[0][1], c = court[1][0], d = court[1][1];
+            for (const n of [a, b, c, d]) playSet.add(n);
+            const sa = stats.get(a), sb = stats.get(b), sc = stats.get(c), sd = stats.get(d);
+            if (sa && sb) { sa.partners.add(b); sb.partners.add(a); }
+            if (sc && sd) { sc.partners.add(d); sd.partners.add(c); }
+            for (const x of [a, b]) for (const y of [c, d]) {
+              const sx = stats.get(x), sy = stats.get(y);
+              if (sx) sx.opponents.add(y);
+              if (sy) sy.opponents.add(x);
+            }
+          }
+          const roster = new Set([...playSet, ...rd.rest]);
+          for (const num of roster) {
+            const s = stats.get(num);
+            if (!s) continue;
+            if (playSet.has(num)) { s.matches++; s.ps++; s.rs = 0; }
+            else { s.rests++; s.rs++; s.ps = 0; }
+            if (s.ps > s.maxPS) s.maxPS = s.ps;
+            if (s.rs > s.maxRS) s.maxRS = s.rs;
+          }
+        }
+        return stats;
+      }
+
+      /* ============================================================
+         描画
+         ============================================================ */
+      function render() {
+        if (S.phase === 'setup') renderSetup();
+        else if (S.phase === 'draw') renderDraw();
+        else if (S.view === 'members') renderMembers();
+        else renderPlay();
+      }
+
+      /* ---------- 設定 ---------- */
+      function renderSetup() {
+        const maxCourts = Math.max(1, Math.floor(S.count / 4));
+        if (S.courts > maxCourts) S.courts = maxCourts;
+        while (S.names.length < S.count) S.names.push('');
+        let nameInputs = '';
+        for (let i = 0; i < S.count; i++) {
+          nameInputs += '<div class="name-row"><span class="ord">' + (i + 1) + '人目</span>' +
+            '<input type="text" data-name-idx="' + i + '" value="' + esc(S.names[i] || '') + '" placeholder="名前（任意）" autocomplete="off" /></div>';
+        }
+        $app.innerHTML =
+          '<section class="view active">' +
+          '<h1>ダブルス組み合わせ</h1>' +
+          '<p class="lead">人数とコート数、ラウンド数を決めて、裏向きカードで番号を引いてから組み合わせを作ります。</p>' +
+          '<div class="card">' +
+            stepperHtml('count', '参加人数', '4〜24人', S.count) +
+            stepperHtml('courts', 'コート数', '最大 ' + maxCourts + ' 面', S.courts) +
+            stepperHtml('rounds', 'ラウンド数', '何ラウンド回すか', S.rounds) +
+          '</div>' +
+          '<h2>名前（任意）</h2>' +
+          '<p class="lead">入力した順番の人が、順番にカードを引きます。名前は引いた番号にひも付きます。</p>' +
+          '<div class="card"><div class="name-grid">' + nameInputs + '</div></div>' +
+          '<div class="row-btns"><button class="btn primary" id="toDraw" style="flex:1;">番号決めへ進む</button></div>' +
+          installGuideHtml() +
+          '</section>';
+        bindSteppers();
+        $app.querySelectorAll('[data-name-idx]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            S.names[Number(inp.dataset.nameIdx)] = inp.value;
+            save();
+          });
+        });
+        document.getElementById('toDraw').addEventListener('click', startDraw);
+      }
+      function stepperHtml(key, label, sub, val) {
+        return '<div class="stepper"><div class="lbl">' + label + '<small>' + sub + '</small></div>' +
+          '<div class="step-ctrl"><button data-step="' + key + ':-1" aria-label="' + label + 'を減らす">−</button>' +
+          '<span class="val">' + val + '</span>' +
+          '<button data-step="' + key + ':1" aria-label="' + label + 'を増やす">＋</button></div></div>';
+      }
+      function bindSteppers() {
+        $app.querySelectorAll('[data-step]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const parts = btn.dataset.step.split(':');
+            const key = parts[0], d = Number(parts[1]);
+            if (key === 'count') S.count = Math.min(24, Math.max(4, S.count + d));
+            if (key === 'courts') S.courts = Math.min(6, Math.max(1, S.courts + d));
+            if (key === 'rounds') S.rounds = Math.min(30, Math.max(1, S.rounds + d));
+            save(); renderSetup();
+          });
+        });
+      }
+
+      /* ---------- 番号決め（カード引き） ---------- */
+      function startDraw() {
+        const nums = [];
+        for (let i = 1; i <= S.count; i++) nums.push(i);
+        S.deck = shuffleArr(nums);
+        S.drawn = []; S.flipped = [];
+        S.phase = 'draw';
+        save(); render();
+        window.scrollTo(0, 0);
+      }
+      function personLabel(k) {
+        const nm = (S.names[k] || '').trim();
+        return (k + 1) + '人目' + (nm ? '（' + nm + '）' : '');
+      }
+      function renderDraw() {
+        const nextK = S.drawn.length;
+        const allDone = nextK >= S.count;
+        let cards = '';
+        S.deck.forEach((num, ci) => {
+          const fi = S.flipped.indexOf(ci);
+          const flipped = fi !== -1;
+          cards += '<button class="dcard' + (flipped ? ' flipped' : '') + '" data-card="' + ci + '"' + (flipped || allDone ? ' disabled' : '') + ' aria-label="番号カード">' +
+            '<span class="inner"><span class="face back"><span class="ring"></span></span>' +
+            '<span class="face front"><span class="num">' + num + '</span>' +
+            (flipped ? '<span class="who">' + (fi + 1) + '人目</span>' : '') +
+            '</span></span></button>';
+        });
+        let drawnChips = '';
+        S.drawn.forEach((num, k) => {
+          drawnChips += '<span class="chip">' + esc(personLabel(k)) + ': ' + num + '番</span>';
+        });
+        $app.innerHTML =
+          '<section class="view active">' +
+          '<h1>番号決め</h1>' +
+          (allDone
+            ? '<p class="draw-status">全員の番号が決まりました。</p>'
+            : '<p class="draw-status"><span class="who">' + esc(personLabel(nextK)) + '</span> の人、裏向きカードを1枚タップしてください。</p>') +
+          '<div class="deck">' + cards + '</div>' +
+          (drawnChips ? '<div class="drawn-list">' + drawnChips + '</div>' : '') +
+          '<div class="row-btns">' +
+            '<button class="btn" id="backSetup">設定に戻る</button>' +
+            '<button class="btn" id="redraw">引き直し</button>' +
+            (allDone ? '<button class="btn primary" id="makeSchedule">組み合わせを作成</button>' : '') +
+          '</div>' +
+          '</section>';
+        $app.querySelectorAll('[data-card]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ci = Number(btn.dataset.card);
+            if (S.flipped.indexOf(ci) !== -1 || S.drawn.length >= S.count) return;
+            S.flipped.push(ci);
+            S.drawn.push(S.deck[ci]);
+            save(); renderDraw();
+          });
+        });
+        document.getElementById('backSetup').addEventListener('click', () => {
+          S.phase = 'setup'; save(); render(); window.scrollTo(0, 0);
+        });
+        document.getElementById('redraw').addEventListener('click', () => {
+          askConfirm('カードをシャッフルして、最初から引き直しますか？', '引き直す', () => startDraw());
+        });
+        const mk = document.getElementById('makeSchedule');
+        if (mk) mk.addEventListener('click', createScheduleFromDraw);
+      }
+      function createScheduleFromDraw() {
+        showGenerating(() => {
+          // 引いた番号に名前をひも付ける（入力順の人 → 引いた番号）
+          S.players = S.drawn.map((num, k) => ({
+            num: num,
+            name: (S.names[k] || '').trim(),
+            active: true,
+            joinedAt: 1
+          })).sort((a, b) => a.num - b.num);
+          S.schedule = [];
+          for (let i = 0; i < S.rounds; i++) S.schedule.push({ courts: [], rest: [], done: false });
+          regenerateRemaining();
+          S.phase = 'play'; S.view = 'play';
+          save(); render();
+          window.scrollTo(0, 0);
+          toast('組み合わせを作成しました');
+        });
+      }
+      /* ---------- 進行画面 ---------- */
+      function pchipHtml(num, big) {
+        const nm = nameOf(num);
+        return '<span class="pchip"><span class="pnum">' + num + '</span>' +
+          (nm ? '<span class="pname">' + esc(nm) + '</span>' : '') + '</span>';
+      }
+      function renderPlay() {
+        const total = S.schedule.length;
+        const cur = currentRoundIdx();
+        const done = doneCount();
+        const allFinished = cur >= total;
+        const ac = activeCount();
+        const ec = effCourts();
+        let html = '<section class="view active">';
+        html += '<div class="progress-bar">' +
+          '<div class="now">' + (allFinished ? '全ラウンド終了' : '今 ラウンド ' + (cur + 1) + ' / 全 ' + total) + '</div>' +
+          '<div class="sub">終了 ' + done + ' / ' + total + ' ラウンド' +
+          (ec < S.courts ? ' ・ コート数は ' + ec + ' 面に自動調整中' : '') + '</div>' +
+          '<div class="tools">' +
+            '<button class="btn" id="goCurrent"' + (allFinished ? ' disabled' : '') + '>現在ラウンドへ</button>' +
+            '<button class="btn" id="openBig">大きく表示</button>' +
+            '<button class="btn" id="openMembers">参加者管理</button>' +
+          '</div></div>';
+
+        if (ac < 4) {
+          html += '<div class="notice">参加者が ' + ac + ' 人のため、組み合わせを表示できません（4人以上で1コート作れます）。「参加者管理」から復帰や途中参加をすると、残りのラウンドを作り直します。</div>';
+        } else {
+          S.schedule.forEach((rd, i) => {
+            const isCur = i === cur;
+            html += '<div class="card round-card' + (rd.done ? ' done' : '') + (isCur ? ' current' : '') + '" id="round-' + i + '">' +
+              '<div class="round-head"><span class="round-title">ラウンド ' + (i + 1) + '</span>' +
+              (rd.done ? '<span class="badge fin">終了</span>' : isCur ? '<span class="badge now">現在</span>' : '<span class="badge">これから</span>') +
+              '</div>';
+            rd.courts.forEach((court, ci) => {
+              html += '<div class="court"><div class="court-lbl">コート ' + (ci + 1) + '</div><div class="match">' +
+                '<div class="team">' + pchipHtml(court[0][0]) + pchipHtml(court[0][1]) + '</div>' +
+                '<span class="vs">vs</span>' +
+                '<div class="team">' + pchipHtml(court[1][0]) + pchipHtml(court[1][1]) + '</div>' +
+                '</div></div>';
+            });
+            if (rd.rest.length) {
+              html += '<div class="rest-row">休み: ' + rd.rest.map(n => pchipHtml(n)).join('') + '</div>';
+            }
+            html += '<button class="done-btn' + (rd.done ? ' on' : '') + '" data-done="' + i + '">' +
+              '<span class="box">✓</span>' + (rd.done ? '終了済み（タップで取り消し）' : 'このラウンド終了') + '</button>';
+            html += '</div>';
+          });
+        }
+
+        // 集計
+        const stats = computeStats();
+        let rows = '';
+        const sorted = S.players.slice().sort((a, b) => a.num - b.num);
+        for (const p of sorted) {
+          const s = stats.get(p.num);
+          let tags = '';
+          if (!p.active) tags += '<span class="tag">離脱中</span>';
+          if (p.joinedAt > 1 && p.joinedAt <= total) tags += '<span class="tag join">R' + p.joinedAt + 'から参加</span>';
+          rows += '<tr><td>' + p.num + '</td><td class="nm">' + esc(p.name || '') + tags + '</td>' +
+            '<td>' + s.matches + '</td><td>' + s.rests + '</td>' +
+            '<td>' + s.partners.size + '</td><td>' + s.opponents.size + '</td>' +
+            '<td>' + s.maxPS + '</td><td>' + s.maxRS + '</td></tr>';
+        }
+        html += '<h2>集計</h2><div class="card"><div class="stats-wrap"><table class="stats">' +
+          '<thead><tr><th>番号</th><th>名前</th><th>試合</th><th>休み</th><th>組んだ<br>相手</th><th>対戦<br>相手</th><th>最大連続<br>出場</th><th>最大連続<br>休み</th></tr></thead>' +
+          '<tbody>' + rows + '</tbody></table></div></div>';
+
+        html += '<div class="footer-actions">' +
+          '<button class="btn" id="regenBtn">再生成</button>' +
+          '<button class="btn" id="changeCondBtn">条件変更</button>' +
+          '<button class="btn danger" id="resetBtn">リセット</button>' +
+          '</div>';
+        html += installGuideHtml();
+        html += '</section>';
+        $app.innerHTML = html;
+
+        const goCur = document.getElementById('goCurrent');
+        if (goCur) goCur.addEventListener('click', () => scrollToRound(cur));
+        document.getElementById('openBig').addEventListener('click', () => openBig(allFinished ? total - 1 : cur));
+        document.getElementById('openMembers').addEventListener('click', () => {
+          S.view = 'members'; save(); render(); window.scrollTo(0, 0);
+        });
+        $app.querySelectorAll('[data-done]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const i = Number(btn.dataset.done);
+            const wasDone = S.schedule[i].done;
+            S.schedule[i].done = !wasDone;
+            save(); render();
+            if (!wasDone) {
+              const nxt = currentRoundIdx();
+              if (nxt < S.schedule.length) requestAnimationFrame(() => scrollToRound(nxt));
+            }
+          });
+        });
+        document.getElementById('regenBtn').addEventListener('click', () => {
+          showGenerating(() => {
+            const ok = regenerateRemaining();
+            save(); render();
+            toast(ok ? '未終了のラウンドを作り直しました' : '作り直すラウンドがありません');
+          });
+        });
+        document.getElementById('changeCondBtn').addEventListener('click', () => {
+          askConfirm('条件変更のため設定画面に戻ります。今の組み合わせ表は破棄されます。よろしいですか？', '設定に戻る', () => {
+            S.phase = 'setup'; S.view = 'play'; S.schedule = []; S.players = [];
+            save(); render(); window.scrollTo(0, 0);
+          });
+        });
+        document.getElementById('resetBtn').addEventListener('click', () => {
+          askConfirm('すべてのデータ（名前・組み合わせ・進行状況）を消して、最初からやり直しますか？', 'リセットする', () => {
+            try { localStorage.removeItem(LS_KEY); } catch (e) {}
+            S = defaultState();
+            save(); render(); window.scrollTo(0, 0);
+            toast('リセットしました');
+          });
+        });
+      }
+      function scrollToRound(i) {
+        const el = document.getElementById('round-' + i);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      /* ---------- 大きく表示 ---------- */
+      let bigIdx = 0;
+      function openBig(i) {
+        bigIdx = Math.max(0, Math.min(S.schedule.length - 1, i));
+        renderBig();
+        document.getElementById('bigview').classList.add('open');
+      }
+      function closeBig() { document.getElementById('bigview').classList.remove('open'); }
+      function renderBig() {
+        const bv = document.getElementById('bigview');
+        const rd = S.schedule[bigIdx];
+        if (!rd) { closeBig(); return; }
+        const total = S.schedule.length;
+        let html = '<div class="b-head"><span class="b-round">ラウンド ' + (bigIdx + 1) + ' / ' + total + '</span>' +
+          '<span>' + (rd.done ? '終了済み' : bigIdx === currentRoundIdx() ? '現在のラウンド' : '') + '</span></div>';
+        rd.courts.forEach((court, ci) => {
+          html += '<div class="b-court"><div class="b-court-lbl">コート ' + (ci + 1) + '</div><div class="b-match">' +
+            '<div class="b-team">' + court[0].map(bigP).join('') + '</div>' +
+            '<span class="b-vs">vs</span>' +
+            '<div class="b-team">' + court[1].map(bigP).join('') + '</div>' +
+            '</div></div>';
+        });
+        if (rd.rest.length) {
+          html += '<div class="b-rest">休み<br>' + rd.rest.map(n =>
+            '<span style="display:inline-block;margin:2px 8px 2px 0;"><span class="b-rnum">' + n + '</span>' + esc(nameOf(n)) + '</span>'
+          ).join('') + '</div>';
+        }
+        html += '<div class="b-nav">' +
+          '<button class="btn" id="bigPrev"' + (bigIdx <= 0 ? ' disabled' : '') + '>前のラウンド</button>' +
+          '<button class="btn" id="bigClose">戻る</button>' +
+          '<button class="btn" id="bigNext"' + (bigIdx >= total - 1 ? ' disabled' : '') + '>次のラウンド</button>' +
+          '</div>';
+        bv.innerHTML = html;
+        document.getElementById('bigClose').addEventListener('click', closeBig);
+        const pv = document.getElementById('bigPrev');
+        if (pv) pv.addEventListener('click', () => { bigIdx--; renderBig(); });
+        const nx = document.getElementById('bigNext');
+        if (nx) nx.addEventListener('click', () => { bigIdx++; renderBig(); });
+      }
+      function bigP(num) {
+        const nm = nameOf(num);
+        return '<div class="b-p"><span class="b-num">' + num + '</span>' +
+          (nm ? '<span class="b-name">' + esc(nm) + '</span>' : '') + '</div>';
+      }
+
+      /* ---------- 参加者管理 ---------- */
+      function renderMembers() {
+        const total = S.schedule.length;
+        let html = '<section class="view active">';
+        html += '<h1>参加者の管理</h1>' +
+          '<p class="lead">離脱・復帰・途中参加は、次の未終了ラウンドから反映されます。終了済みのラウンドは変わりません。</p>';
+        html += '<div class="card">';
+        const sorted = S.players.slice().sort((a, b) => a.num - b.num);
+        for (const p of sorted) {
+          let st = p.active ? '参加中' : '<span class="away">離脱中</span>';
+          if (p.joinedAt > 1 && p.joinedAt <= total) st += ' ・ <span class="join">R' + p.joinedAt + 'から参加</span>';
+          html += '<div class="member-row">' +
+            '<span class="pnum">' + p.num + '</span>' +
+            '<div class="info"><div class="nm">' + esc(p.name || '（名前なし）') + '</div><div class="st">' + st + '</div></div>' +
+            (p.active
+              ? '<button class="btn small danger" data-leave="' + p.num + '">離脱する</button>'
+              : '<button class="btn small" data-return="' + p.num + '">復帰する</button>') +
+            '</div>';
+        }
+        html += '</div>';
+
+        // 途中参加
+        html += '<h2>途中参加を追加</h2><div class="card">';
+        html += '<div class="name-row"><span class="ord">名前</span>' +
+          '<input type="text" id="joinNameInput" placeholder="参加する人の名前（任意）" autocomplete="off" />' +
+          '<button class="btn small" id="addJoiner">追加</button></div>';
+        if (S.joinNames.length) {
+          html += '<div class="drawn-list">' + S.joinNames.map((n, i) =>
+            '<span class="chip">' + (i + 1) + '人目: ' + esc(n || '（名前なし）') + '</span>').join('') + '</div>';
+        }
+        if (S.joinDeck.length) {
+          const nextK = S.joinDrawn.length;
+          const allDone = nextK >= S.joinNames.length;
+          html += '<p class="draw-status" style="margin-top:14px;">' +
+            (allDone ? '全員の番号が決まりました。' :
+              '<span class="who">' + (nextK + 1) + '人目（' + esc(S.joinNames[nextK] || '名前なし') + '）</span> の人、カードを1枚タップしてください。') + '</p>';
+          html += '<div class="deck">' + S.joinDeck.map((num, ci) => {
+            const fi = S.joinFlipped.indexOf(ci);
+            const flipped = fi !== -1;
+            return '<button class="dcard' + (flipped ? ' flipped' : '') + '" data-jcard="' + ci + '"' + (flipped || allDone ? ' disabled' : '') + ' aria-label="番号カード">' +
+              '<span class="inner"><span class="face back"><span class="ring"></span></span>' +
+              '<span class="face front"><span class="num">' + num + '</span>' +
+              (flipped ? '<span class="who">' + (fi + 1) + '人目</span>' : '') +
+              '</span></span></button>';
+          }).join('') + '</div>';
+          if (S.joinDrawn.length) {
+            html += '<div class="drawn-list">' + S.joinDrawn.map((num, k) =>
+              '<span class="chip">' + (k + 1) + '人目: ' + num + '番</span>').join('') + '</div>';
+          }
+          html += '<div class="row-btns">' +
+            '<button class="btn" id="cancelJoinDraw">やめる</button>' +
+            (allDone ? '<button class="btn primary" id="finishJoin">この番号で参加する</button>' : '') +
+            '</div>';
+        } else if (S.joinNames.length) {
+          html += '<div class="row-btns">' +
+            '<button class="btn" id="clearJoiners">リストを消す</button>' +
+            '<button class="btn primary" id="startJoinDraw">カードを引いて番号を決める</button>' +
+            '</div>';
+        }
+        html += '</div>';
+        html += '<div class="row-btns"><button class="btn primary" id="backToPlay" style="flex:1;">組み合わせに戻る</button></div>';
+        html += '</section>';
+        $app.innerHTML = html;
+
+        document.getElementById('backToPlay').addEventListener('click', () => {
+          S.view = 'play'; save(); render(); window.scrollTo(0, 0);
+        });
+        $app.querySelectorAll('[data-leave]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = playerByNum(Number(btn.dataset.leave));
+            askConfirm(p.num + '番' + (p.name ? '（' + p.name + '）' : '') + ' を離脱にしますか？\n次の未終了ラウンドから外れます。', '離脱する', () => {
+              p.active = false;
+              afterMembershipChange();
+              toast(p.num + '番が離脱しました');
+            });
+          });
+        });
+        $app.querySelectorAll('[data-return]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = playerByNum(Number(btn.dataset.return));
+            askConfirm(p.num + '番' + (p.name ? '（' + p.name + '）' : '') + ' を復帰させますか？\n次の未終了ラウンドから入ります。', '復帰する', () => {
+              p.active = true;
+              afterMembershipChange();
+              toast(p.num + '番が復帰しました');
+            });
+          });
+        });
+        document.getElementById('addJoiner').addEventListener('click', () => {
+          const inp = document.getElementById('joinNameInput');
+          S.joinNames.push((inp.value || '').trim());
+          save(); renderMembers();
+        });
+        const clearBtn = document.getElementById('clearJoiners');
+        if (clearBtn) clearBtn.addEventListener('click', () => {
+          S.joinNames = []; save(); renderMembers();
+        });
+        const startBtn = document.getElementById('startJoinDraw');
+        if (startBtn) startBtn.addEventListener('click', () => {
+          const base = maxNum();
+          const nums = S.joinNames.map((_, i) => base + 1 + i);
+          S.joinDeck = shuffleArr(nums);
+          S.joinDrawn = []; S.joinFlipped = [];
+          save(); renderMembers();
+        });
+        $app.querySelectorAll('[data-jcard]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ci = Number(btn.dataset.jcard);
+            if (S.joinFlipped.indexOf(ci) !== -1 || S.joinDrawn.length >= S.joinNames.length) return;
+            S.joinFlipped.push(ci);
+            S.joinDrawn.push(S.joinDeck[ci]);
+            save(); renderMembers();
+          });
+        });
+        const cancelBtn = document.getElementById('cancelJoinDraw');
+        if (cancelBtn) cancelBtn.addEventListener('click', () => {
+          S.joinDeck = []; S.joinDrawn = []; S.joinFlipped = [];
+          save(); renderMembers();
+        });
+        const finBtn = document.getElementById('finishJoin');
+        if (finBtn) finBtn.addEventListener('click', () => {
+          showGenerating(() => {
+            const joinAt = currentRoundIdx() + 1; // 次の未終了ラウンド（全終了なら total+1）
+            S.joinDrawn.forEach((num, k) => {
+              S.players.push({ num: num, name: (S.joinNames[k] || '').trim(), active: true, joinedAt: joinAt });
+            });
+            S.players.sort((a, b) => a.num - b.num);
+            S.joinNames = []; S.joinDeck = []; S.joinDrawn = []; S.joinFlipped = [];
+            afterMembershipChange();
+            toast('途中参加を追加しました');
+          });
+        });
+      }
+      function afterMembershipChange() {
+        if (activeCount() >= 4) regenerateRemaining();
+        save(); renderMembers();
+      }
+
+      /* ---------- 起動 ---------- */
+      // 保存できる環境か最初に確認し、できなければ警告を出す
+      try {
+        const probeKey = LS_KEY + ':probe';
+        localStorage.setItem(probeKey, '1');
+        localStorage.removeItem(probeKey);
+      } catch (e) { saveFailed = true; }
+      document.getElementById('versionTag').textContent = 'v' + APP_VERSION;
+      load();
+      render();
+      updateSaveWarn();
+    </script>
+  <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
